@@ -159,18 +159,25 @@ class _LoginScreenState extends State<LoginScreen> {
                       if (error != null) ...[
                         const SizedBox(height: 14),
                         Container(
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           decoration: BoxDecoration(
                             color: colores.errorContainer,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: colores.error.withOpacity(0.25),
+                            ),
                           ),
                           child: Row(
                             children: [
                               Icon(
                                 Icons.error_outline,
                                 color: colores.error,
+                                size: 22,
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
                                   error!,
@@ -178,6 +185,19 @@ class _LoginScreenState extends State<LoginScreen> {
                                     color: colores.onErrorContainer,
                                     fontSize: 13,
                                   ),
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Cerrar mensaje',
+                                onPressed: () {
+                                  setState(() {
+                                    error = null;
+                                  });
+                                },
+                                icon: Icon(
+                                  Icons.close,
+                                  color: colores.error,
+                                  size: 19,
                                 ),
                               ),
                             ],
