@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/session_provider.dart';
 import '../services/api_service.dart';
 import '../widgets/boton_personalizado.dart';
@@ -8,6 +9,7 @@ import 'registro_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
@@ -15,6 +17,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final correo = TextEditingController();
   final password = TextEditingController();
+
   bool cargando = false;
   String? error;
 
@@ -23,73 +26,177 @@ class _LoginScreenState extends State<LoginScreen> {
       cargando = true;
       error = null;
     });
+
     try {
-      final data = await ApiService.login(correo.text.trim(), password.text);
+      final data = await ApiService.login(
+        correo.text.trim(),
+        password.text,
+      );
+
       if (!mounted) return;
+
       await context.read<SessionProvider>().iniciarSesion(data);
     } catch (e) {
-      setState(() => error = e.toString().replaceFirst('Exception: ', ''));
+      if (!mounted) return;
+
+      setState(() {
+        error = e.toString().replaceFirst('Exception: ', '');
+      });
     } finally {
-      if (mounted) setState(() => cargando = false);
+      if (mounted) {
+        setState(() => cargando = false);
+      }
     }
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Icon(Icons.pets, size: 76, color: Color(0xFF8064A8)),
-                    const SizedBox(height: 12),
-                    Text('Huellitas',
+  void dispose() {
+    correo.dispose();
+    password.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Card(
+                color: Colors.white,
+                elevation: 2,
+                shadowColor: colores.primary.withOpacity(0.12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(25),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(26),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        width: 105,
+                        height: 105,
+                        decoration: BoxDecoration(
+                          color: colores.primary.withOpacity(0.12),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.pets,
+                          size: 58,
+                          color: colores.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Text(
+                        'Huellitas',
                         textAlign: TextAlign.center,
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineLarge
-                            ?.copyWith(fontWeight: FontWeight.bold)),
-                    const Text('Un hogar puede cambiar una vida',
-                        textAlign: TextAlign.center),
-                    const SizedBox(height: 32),
-                    CampoTexto(
+                        style:
+                            Theme.of(context).textTheme.headlineLarge?.copyWith(
+                                  color: colores.primary,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Un hogar puede cambiar una vida',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: colores.onSurfaceVariant,
+                            ),
+                      ),
+                      const SizedBox(height: 32),
+                      Text(
+                        'Bienvenido',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Ingresa tus datos para continuar',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 22),
+                      CampoTexto(
                         etiqueta: 'Correo electrónico',
                         controller: correo,
                         icono: Icons.email_outlined,
-                        teclado: TextInputType.emailAddress),
-                    const SizedBox(height: 14),
-                    CampoTexto(
+                        teclado: TextInputType.emailAddress,
+                      ),
+                      const SizedBox(height: 16),
+                      CampoTexto(
                         etiqueta: 'Contraseña',
                         controller: password,
                         icono: Icons.lock_outline,
-                        ocultar: true),
-                    if (error != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: Text(error!,
-                            style: const TextStyle(color: Colors.red)),
+                        ocultar: true,
                       ),
-                    const SizedBox(height: 20),
-                    BotonPersonalizado(
+                      if (error != null) ...[
+                        const SizedBox(height: 14),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: colores.errorContainer,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.error_outline,
+                                color: colores.error,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  error!,
+                                  style: TextStyle(
+                                    color: colores.onErrorContainer,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 24),
+                      BotonPersonalizado(
                         texto: 'Iniciar sesión',
                         cargando: cargando,
-                        onPressed: entrar),
-                    TextButton(
-                      onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const RegistroScreen())),
-                      child: const Text('¿No tienes cuenta? Regístrate'),
-                    ),
-                  ],
+                        onPressed: entrar,
+                      ),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: cargando
+                            ? null
+                            : () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const RegistroScreen(),
+                                  ),
+                                );
+                              },
+                        child: Text(
+                          '¿No tienes cuenta? Regístrate',
+                          style: TextStyle(
+                            color: colores.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
