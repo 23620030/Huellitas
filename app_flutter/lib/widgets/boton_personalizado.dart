@@ -22,7 +22,10 @@ class BotonPersonalizado extends StatelessWidget {
       child: FilledButton.icon(
         onPressed: cargando ? null : onPressed,
         icon: cargando
-            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2))
             : Icon(icono ?? Icons.pets),
         label: Text(texto),
       ),
