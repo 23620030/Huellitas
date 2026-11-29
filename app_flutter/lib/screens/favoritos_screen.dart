@@ -6,6 +6,7 @@ class FavoritosScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const EstadoVacio(
-    mensaje: 'Todavía no tienes favoritos. Próximamente podrás guardar aquí las mascotas que te interesen.',
-  );
+        mensaje:
+            'Todavía no tienes favoritos. Próximamente podrás guardar aquí las mascotas que te interesen.',
+      );
 }

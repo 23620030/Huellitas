@@ -20,7 +20,9 @@ class MascotaCard extends StatelessWidget {
             AspectRatio(
               aspectRatio: 1.35,
               child: mascota.imagenUrl == null || mascota.imagenUrl!.isEmpty
-                  ? const ColoredBox(color: Color(0xFFEDE5F4), child: Icon(Icons.pets, size: 55))
+                  ? const ColoredBox(
+                      color: Color(0xFFEDE5F4),
+                      child: Icon(Icons.pets, size: 55))
                   : Image.network(
                       mascota.imagenUrl!,
                       fit: BoxFit.cover,
@@ -35,11 +37,13 @@ class MascotaCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(mascota.nombre, style: Theme.of(context).textTheme.titleMedium),
+                  Text(mascota.nombre,
+                      style: Theme.of(context).textTheme.titleMedium),
                   Text('${mascota.categoria} • ${mascota.raza}'),
                   Text('${mascota.edad} año(s) • ${mascota.sexo}'),
                   const SizedBox(height: 6),
-                  Text(mascota.estado, style: const TextStyle(color: Color(0xFF8064A8))),
+                  Text(mascota.estado,
+                      style: const TextStyle(color: Color(0xFF8064A8))),
                 ],
               ),
             ),

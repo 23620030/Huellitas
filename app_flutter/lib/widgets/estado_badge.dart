@@ -6,8 +6,8 @@ class EstadoBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Chip(
-    label: Text(estado),
-    visualDensity: VisualDensity.compact,
-    backgroundColor: const Color(0xFFEDE5F4),
-  );
+        label: Text(estado),
+        visualDensity: VisualDensity.compact,
+        backgroundColor: const Color(0xFFEDE5F4),
+      );
 }

@@ -6,7 +6,8 @@ import '../models/mascota.dart';
 class ApiService {
   static Future<List<Mascota>> obtenerMascotas({String? buscar}) async {
     final uri = Uri.parse('${ApiConfig.baseUrl}/mascotas').replace(
-      queryParameters: buscar == null || buscar.isEmpty ? null : {'buscar': buscar},
+      queryParameters:
+          buscar == null || buscar.isEmpty ? null : {'buscar': buscar},
     );
     final response = await http.get(uri);
     if (response.statusCode != 200) {
@@ -16,7 +17,8 @@ class ApiService {
     return data.map((e) => Mascota.fromJson(e)).toList();
   }
 
-  static Future<Map<String, dynamic>> login(String correo, String password) async {
+  static Future<Map<String, dynamic>> login(
+      String correo, String password) async {
     final response = await http.post(
       Uri.parse('${ApiConfig.baseUrl}/auth/login'),
       headers: {'Content-Type': 'application/json'},
@@ -37,7 +39,8 @@ class ApiService {
     final response = await http.post(
       Uri.parse('${ApiConfig.baseUrl}/auth/registro'),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'nombre': nombre, 'correo': correo, 'password': password}),
+      body: jsonEncode(
+          {'nombre': nombre, 'correo': correo, 'password': password}),
     );
     final data = jsonDecode(response.body) as Map<String, dynamic>;
     if (response.statusCode != 201) {

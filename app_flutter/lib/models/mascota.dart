@@ -22,14 +22,14 @@ class Mascota {
   });
 
   factory Mascota.fromJson(Map<String, dynamic> json) => Mascota(
-    id: int.parse(json['id'].toString()),
-    nombre: json['nombre'] ?? '',
-    categoria: json['categoria'] ?? '',
-    raza: json['raza'] ?? '',
-    edad: int.tryParse(json['edad'].toString()) ?? 0,
-    sexo: json['sexo'] ?? '',
-    descripcion: json['descripcion'] ?? '',
-    imagenUrl: json['imagen_url'],
-    estado: json['estado'] ?? 'Disponible',
-  );
+        id: int.parse(json['id'].toString()),
+        nombre: json['nombre'] ?? '',
+        categoria: json['categoria'] ?? '',
+        raza: json['raza'] ?? '',
+        edad: int.tryParse(json['edad'].toString()) ?? 0,
+        sexo: json['sexo'] ?? '',
+        descripcion: json['descripcion'] ?? '',
+        imagenUrl: json['imagen_url'],
+        estado: json['estado'] ?? 'Disponible',
+      );
 }

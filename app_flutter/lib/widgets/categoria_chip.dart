@@ -6,13 +6,16 @@ class CategoriaChip extends StatelessWidget {
   final VoidCallback onTap;
 
   const CategoriaChip({
-    super.key, required this.texto, required this.seleccionado, required this.onTap,
+    super.key,
+    required this.texto,
+    required this.seleccionado,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) => ChoiceChip(
-    label: Text(texto),
-    selected: seleccionado,
-    onSelected: (_) => onTap(),
-  );
+        label: Text(texto),
+        selected: seleccionado,
+        onSelected: (_) => onTap(),
+      );
 }
