@@ -4,14 +4,12 @@ class BotonPersonalizado extends StatelessWidget {
   final String texto;
   final VoidCallback onPressed;
   final bool cargando;
-  final IconData? icono;
 
   const BotonPersonalizado({
     super.key,
     required this.texto,
     required this.onPressed,
     this.cargando = false,
-    this.icono,
   });
 
   @override
@@ -21,33 +19,30 @@ class BotonPersonalizado extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       height: 52,
-      child: FilledButton.icon(
+      child: FilledButton(
         onPressed: cargando ? null : onPressed,
         style: FilledButton.styleFrom(
           backgroundColor: colores.primary,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: colores.primary.withOpacity(0.6),
-          disabledForegroundColor: Colors.white,
-          elevation: 1,
+          elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(15),
           ),
           textStyle: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.bold,
           ),
         ),
-        icon: cargando
+        child: cargando
             ? const SizedBox(
-                width: 18,
-                height: 18,
+                width: 20,
+                height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   color: Colors.white,
                 ),
               )
-            : Icon(icono ?? Icons.pets),
-        label: Text(texto),
+            : Text(texto),
       ),
     );
   }

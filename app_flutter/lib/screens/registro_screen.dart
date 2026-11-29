@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../services/api_service.dart';
 import '../widgets/campo_texto.dart';
 import '../widgets/boton_personalizado.dart';
@@ -17,82 +16,64 @@ class _RegistroScreenState extends State<RegistroScreen> {
   final password = TextEditingController();
 
   bool cargando = false;
-  String? mensaje;
   bool registroExitoso = false;
+  String? mensaje;
+
+  void mostrarMensaje(String texto, {bool exitoso = false}) {
+    setState(() {
+      mensaje = texto;
+      registroExitoso = exitoso;
+    });
+  }
 
   Future<void> registrar() async {
     if (cargando) return;
 
-    final nombreIngresado = nombre.text.trim();
-    final correoIngresado = correo.text.trim();
-    final passwordIngresada = password.text;
+    final n = nombre.text.trim();
+    final c = correo.text.trim();
+    final p = password.text;
 
-    // Validar campos vacíos
-    if (nombreIngresado.isEmpty ||
-        correoIngresado.isEmpty ||
-        passwordIngresada.isEmpty) {
-      setState(() {
-        mensaje = 'Por favor, completa todos los campos.';
-        registroExitoso = false;
-      });
+    if (n.isEmpty || c.isEmpty || p.isEmpty) {
+      mostrarMensaje('Completa todos los campos.');
       return;
     }
 
-    // Validar nombre
-    if (nombreIngresado.length < 3) {
-      setState(() {
-        mensaje = 'El nombre debe tener al menos 3 caracteres.';
-        registroExitoso = false;
-      });
+    if (n.length < 3) {
+      mostrarMensaje('El nombre debe tener al menos 3 caracteres.');
       return;
     }
 
-    // Validar correo electrónico
-    final expresionCorreo = RegExp(r'^[\w.+-]+@[\w-]+\.[\w.-]+$');
-
-    if (!expresionCorreo.hasMatch(correoIngresado)) {
-      setState(() {
-        mensaje = 'Ingresa un correo electrónico válido.';
-        registroExitoso = false;
-      });
+    if (!RegExp(r'^[\w.+-]+@[\w-]+\.[\w.-]+$').hasMatch(c)) {
+      mostrarMensaje('Ingresa un correo válido.');
       return;
     }
 
-    // Validar contraseña
-    if (passwordIngresada.length < 6) {
-      setState(() {
-        mensaje = 'La contraseña debe tener al menos 6 caracteres.';
-        registroExitoso = false;
-      });
+    if (p.length < 6) {
+      mostrarMensaje('La contraseña debe tener al menos 6 caracteres.');
       return;
     }
 
     setState(() {
       cargando = true;
       mensaje = null;
-      registroExitoso = false;
     });
 
     try {
       await ApiService.registrar(
-        nombre: nombreIngresado,
-        correo: correoIngresado,
-        password: passwordIngresada,
+        nombre: n,
+        correo: c,
+        password: p,
       );
 
       if (!mounted) return;
 
-      setState(() {
-        mensaje = 'Cuenta creada. Regresa al inicio e inicia sesión.';
-        registroExitoso = true;
-      });
+      mostrarMensaje(
+        'Cuenta creada. Regresa al inicio e inicia sesión.',
+        exitoso: true,
+      );
     } catch (e) {
       if (!mounted) return;
-
-      setState(() {
-        mensaje = e.toString().replaceFirst('Exception: ', '');
-        registroExitoso = false;
-      });
+      mostrarMensaje(e.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) {
         setState(() => cargando = false);
@@ -113,9 +94,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
     final colores = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Crear cuenta'),
-      ),
+      appBar: AppBar(title: const Text('Crear cuenta')),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -152,9 +131,9 @@ class _RegistroScreenState extends State<RegistroScreen> {
                       Text(
                         'Crea tu cuenta y encuentra a tu nuevo compañero.',
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: colores.onSurfaceVariant,
-                            ),
+                        style: TextStyle(
+                          color: colores.onSurfaceVariant,
+                        ),
                       ),
                       const SizedBox(height: 28),
                       AbsorbPointer(
@@ -217,7 +196,6 @@ class _RegistroScreenState extends State<RegistroScreen> {
                                     color: registroExitoso
                                         ? colores.onPrimaryContainer
                                         : colores.onErrorContainer,
-                                    fontSize: 13,
                                   ),
                                 ),
                               ),
