@@ -23,7 +23,8 @@ class MisSolicitudesScreen extends StatefulWidget {
       _MisSolicitudesScreenState();
 }
 
-class _MisSolicitudesScreenState extends State<MisSolicitudesScreen> {
+class _MisSolicitudesScreenState
+    extends State<MisSolicitudesScreen> {
   late Future<List<dynamic>> future;
 
   Future<List<dynamic>> cargar() async {
@@ -31,7 +32,9 @@ class _MisSolicitudesScreenState extends State<MisSolicitudesScreen> {
 
     final response = await http.get(
       Uri.parse('${ApiConfig.baseUrl}/solicitudes'),
-      headers: {'Authorization': 'Bearer $token'},
+      headers: {
+        'Authorization': 'Bearer $token',
+      },
     );
 
     if (response.statusCode != 200) {
@@ -68,13 +71,188 @@ class _MisSolicitudesScreenState extends State<MisSolicitudesScreen> {
     }
   }
 
+  IconData iconoEstado(String estado) {
+    switch (estado.toLowerCase()) {
+      case 'aprobada':
+        return Icons.check_circle_outline;
+      case 'rechazada':
+        return Icons.cancel_outlined;
+      default:
+        return Icons.schedule_outlined;
+    }
+  }
+
+  Widget tarjetaSolicitud(dynamic item) {
+    final estado =
+        item['estado']?.toString() ?? 'Pendiente';
+    final mascota =
+        item['mascota']?.toString() ?? 'Mascota';
+    final id = item['id']?.toString() ?? '';
+    final fecha = item['fecha']?.toString() ?? '';
+
+    final color = colorEstado(estado);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: const Color(0xFFEDE5F4),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: HuellitasTheme.purple.withOpacity(0.07),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 55,
+                height: 55,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEDE5F4),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Icon(
+                  Icons.pets,
+                  size: 27,
+                  color: HuellitasTheme.purple,
+                ),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      mascota,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF514064),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Solicitud #$id',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: HuellitasTheme.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.favorite,
+                color: Color(0xFFE8B8C9),
+                size: 21,
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 16),
+
+          const Divider(
+            color: Color(0xFFF0EAF4),
+            height: 1,
+          ),
+
+          const SizedBox(height: 14),
+
+          Row(
+            children: [
+              const Icon(
+                Icons.info_outline,
+                size: 17,
+                color: HuellitasTheme.muted,
+              ),
+              const SizedBox(width: 7),
+              const Text(
+                'Estado de tu solicitud',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: HuellitasTheme.muted,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.10),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      iconoEstado(estado),
+                      size: 14,
+                      color: color,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      estado,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: color,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          if (fecha.isNotEmpty) ...[
+            const SizedBox(height: 13),
+            Row(
+              children: [
+                const Icon(
+                  Icons.calendar_today_outlined,
+                  size: 15,
+                  color: HuellitasTheme.muted,
+                ),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    'Fecha: $fecha',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: HuellitasTheme.muted,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final body = FutureBuilder<List<dynamic>>(
       future: future,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+        if (snapshot.connectionState ==
+            ConnectionState.waiting) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
         }
 
         if (snapshot.hasError) {
@@ -82,6 +260,12 @@ class _MisSolicitudesScreenState extends State<MisSolicitudesScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                const Icon(
+                  Icons.cloud_off_outlined,
+                  size: 45,
+                  color: HuellitasTheme.purple,
+                ),
+                const SizedBox(height: 12),
                 Text('${snapshot.error}'),
                 const SizedBox(height: 12),
                 OutlinedButton(
@@ -108,23 +292,29 @@ class _MisSolicitudesScreenState extends State<MisSolicitudesScreen> {
                   fontSize: 12,
                 ),
               ),
-              const SizedBox(height: 18),
+
+              const SizedBox(height: 20),
+
               if (items.isEmpty)
                 const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 65),
+                  padding: EdgeInsets.symmetric(
+                    vertical: 65,
+                  ),
                   child: Column(
                     children: [
                       Icon(
                         Icons.assignment_outlined,
-                        size: 56,
+                        size: 60,
                         color: HuellitasTheme.purple,
                       ),
-                      SizedBox(height: 14),
+                      SizedBox(height: 16),
                       Text(
                         'Aún no has enviado solicitudes.',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                      SizedBox(height: 6),
+                      SizedBox(height: 7),
                       Text(
                         'Cuando solicites adoptar una mascota, aparecerá aquí.',
                         textAlign: TextAlign.center,
@@ -136,71 +326,33 @@ class _MisSolicitudesScreenState extends State<MisSolicitudesScreen> {
                     ],
                   ),
                 )
-              else
-                ...items.map((item) {
-                  final estado =
-                      item['estado']?.toString() ?? 'Pendiente';
-                  final mascota =
-                      item['mascota']?.toString() ?? 'Mascota';
-                  final id = item['id']?.toString() ?? '';
-                  final fecha = item['fecha']?.toString() ?? '';
+              else ...[
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Tus solicitudes',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF514064),
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '${items.length} ${items.length == 1 ? 'solicitud' : 'solicitudes'}',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: HuellitasTheme.muted,
+                      ),
+                    ),
+                  ],
+                ),
 
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 13),
-                    padding: const EdgeInsets.all(15),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Row(
-                      children: [
-                        const CircleAvatar(
-                          backgroundColor: Color(0xFFEDE5F4),
-                          child: Icon(
-                            Icons.pets,
-                            color: HuellitasTheme.purple,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                mascota,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              Text(
-                                'Solicitud #$id',
-                                style: const TextStyle(
-                                  color: HuellitasTheme.muted,
-                                  fontSize: 11,
-                                ),
-                              ),
-                              if (fecha.isNotEmpty)
-                                Text(
-                                  fecha,
-                                  style: const TextStyle(
-                                    color: HuellitasTheme.muted,
-                                    fontSize: 10,
-                                  ),
-                                ),
-                              const SizedBox(height: 7),
-                              StatusPill(estado),
-                            ],
-                          ),
-                        ),
-                        Icon(
-                          Icons.circle,
-                          size: 10,
-                          color: colorEstado(estado),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
+                const SizedBox(height: 16),
+
+                ...items.map(tarjetaSolicitud),
+              ],
             ],
           ),
         );
