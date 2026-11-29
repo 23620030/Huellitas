@@ -27,6 +27,8 @@ class _MisSolicitudesScreenState
     extends State<MisSolicitudesScreen> {
   late Future<List<dynamic>> future;
 
+  bool actualizando = false;
+
   Future<List<dynamic>> cargar() async {
     final token = context.read<SessionProvider>().token;
 
@@ -38,7 +40,9 @@ class _MisSolicitudesScreenState
     );
 
     if (response.statusCode != 200) {
-      throw Exception('No se pudieron cargar las solicitudes');
+      throw Exception(
+        'No se pudieron cargar las solicitudes',
+      );
     }
 
     return jsonDecode(response.body) as List<dynamic>;
@@ -51,13 +55,29 @@ class _MisSolicitudesScreenState
   }
 
   Future<void> actualizar() async {
+    if (actualizando) return;
+
+    setState(() {
+      actualizando = true;
+    });
+
     final nuevaCarga = cargar();
 
     setState(() {
       future = nuevaCarga;
     });
 
-    await nuevaCarga;
+    try {
+      await nuevaCarga;
+    } catch (_) {
+      // FutureBuilder mostrará el error.
+    } finally {
+      if (mounted) {
+        setState(() {
+          actualizando = false;
+        });
+      }
+    }
   }
 
   Color colorEstado(String estado) {
@@ -158,16 +178,12 @@ class _MisSolicitudesScreenState
               ),
             ],
           ),
-
           const SizedBox(height: 16),
-
           const Divider(
             color: Color(0xFFF0EAF4),
             height: 1,
           ),
-
           const SizedBox(height: 14),
-
           Row(
             children: [
               const Icon(
@@ -215,7 +231,6 @@ class _MisSolicitudesScreenState
               ),
             ],
           ),
-
           if (fecha.isNotEmpty) ...[
             const SizedBox(height: 13),
             Row(
@@ -257,22 +272,30 @@ class _MisSolicitudesScreenState
 
         if (snapshot.hasError) {
           return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.cloud_off_outlined,
-                  size: 45,
-                  color: HuellitasTheme.purple,
-                ),
-                const SizedBox(height: 12),
-                Text('${snapshot.error}'),
-                const SizedBox(height: 12),
-                OutlinedButton(
-                  onPressed: actualizar,
-                  child: const Text('Reintentar'),
-                ),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.cloud_off_outlined,
+                    size: 45,
+                    color: HuellitasTheme.purple,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    '${snapshot.error}',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed:
+                        actualizando ? null : actualizar,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Reintentar'),
+                  ),
+                ],
+              ),
             ),
           );
         }
@@ -292,9 +315,7 @@ class _MisSolicitudesScreenState
                   fontSize: 12,
                 ),
               ),
-
               const SizedBox(height: 20),
-
               if (items.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(
@@ -348,9 +369,7 @@ class _MisSolicitudesScreenState
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 16),
-
                 ...items.map(tarjetaSolicitud),
               ],
             ],
@@ -366,9 +385,18 @@ class _MisSolicitudesScreenState
         title: const Text('Mis solicitudes'),
         actions: [
           IconButton(
-            onPressed: actualizar,
-            icon: const Icon(Icons.refresh),
-            tooltip: 'Actualizar',
+            onPressed:
+                actualizando ? null : actualizar,
+            tooltip: 'Actualizar solicitudes',
+            icon: actualizando
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                    ),
+                  )
+                : const Icon(Icons.refresh),
           ),
         ],
       ),
