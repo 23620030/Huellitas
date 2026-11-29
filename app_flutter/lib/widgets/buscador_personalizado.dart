@@ -19,7 +19,7 @@ class BuscadorPersonalizado extends StatelessWidget {
         fontSize: 14,
       ),
       decoration: InputDecoration(
-        hintText: 'Buscar por nombre o raza',
+        hintText: 'Busca a tu nuevo amigo',
         hintStyle: TextStyle(
           color: colores.onSurfaceVariant,
           fontSize: 13,
