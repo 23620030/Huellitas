@@ -1,15 +1,18 @@
+
 import 'package:flutter/material.dart';
 
 class BotonPersonalizado extends StatelessWidget {
   final String texto;
   final VoidCallback onPressed;
   final bool cargando;
+  final IconData? icono;
 
   const BotonPersonalizado({
     super.key,
     required this.texto,
     required this.onPressed,
     this.cargando = false,
+    this.icono,
   });
 
   @override
@@ -18,31 +21,35 @@ class BotonPersonalizado extends StatelessWidget {
 
     return SizedBox(
       width: double.infinity,
-      height: 52,
-      child: FilledButton(
+      height: 54,
+      child: FilledButton.icon(
         onPressed: cargando ? null : onPressed,
         style: FilledButton.styleFrom(
           backgroundColor: colores.primary,
           foregroundColor: Colors.white,
-          elevation: 0,
+          disabledBackgroundColor:
+              colores.primary.withValues(alpha: 0.55),
+          disabledForegroundColor: Colors.white,
+          elevation: 2,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(16),
           ),
           textStyle: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.bold,
           ),
         ),
-        child: cargando
+        icon: cargando
             ? const SizedBox(
-                width: 20,
-                height: 20,
+                width: 19,
+                height: 19,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   color: Colors.white,
                 ),
               )
-            : Text(texto),
+            : Icon(icono ?? Icons.pets),
+        label: Text(texto),
       ),
     );
   }
