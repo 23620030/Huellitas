@@ -23,6 +23,50 @@ class _RegistroScreenState extends State<RegistroScreen> {
   Future<void> registrar() async {
     if (cargando) return;
 
+    final nombreIngresado = nombre.text.trim();
+    final correoIngresado = correo.text.trim();
+    final passwordIngresada = password.text;
+
+    // Validar campos vacíos
+    if (nombreIngresado.isEmpty ||
+        correoIngresado.isEmpty ||
+        passwordIngresada.isEmpty) {
+      setState(() {
+        mensaje = 'Por favor, completa todos los campos.';
+        registroExitoso = false;
+      });
+      return;
+    }
+
+    // Validar nombre
+    if (nombreIngresado.length < 3) {
+      setState(() {
+        mensaje = 'El nombre debe tener al menos 3 caracteres.';
+        registroExitoso = false;
+      });
+      return;
+    }
+
+    // Validar correo electrónico
+    final expresionCorreo = RegExp(r'^[\w.+-]+@[\w-]+\.[\w.-]+$');
+
+    if (!expresionCorreo.hasMatch(correoIngresado)) {
+      setState(() {
+        mensaje = 'Ingresa un correo electrónico válido.';
+        registroExitoso = false;
+      });
+      return;
+    }
+
+    // Validar contraseña
+    if (passwordIngresada.length < 6) {
+      setState(() {
+        mensaje = 'La contraseña debe tener al menos 6 caracteres.';
+        registroExitoso = false;
+      });
+      return;
+    }
+
     setState(() {
       cargando = true;
       mensaje = null;
@@ -31,9 +75,9 @@ class _RegistroScreenState extends State<RegistroScreen> {
 
     try {
       await ApiService.registrar(
-        nombre: nombre.text.trim(),
-        correo: correo.text.trim(),
-        password: password.text,
+        nombre: nombreIngresado,
+        correo: correoIngresado,
+        password: passwordIngresada,
       );
 
       if (!mounted) return;
@@ -47,6 +91,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
 
       setState(() {
         mensaje = e.toString().replaceFirst('Exception: ', '');
+        registroExitoso = false;
       });
     } finally {
       if (mounted) {
