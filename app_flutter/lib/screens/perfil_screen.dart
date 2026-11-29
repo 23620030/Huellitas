@@ -21,6 +21,10 @@ class PerfilScreen extends StatelessWidget {
         ? session.nombre!.trim()
         : 'Usuario de Huellitas';
 
+    final correo = session.correo?.trim().isNotEmpty == true
+        ? session.correo!.trim()
+        : 'Correo no disponible';
+
     final inicial = nombre[0].toUpperCase();
 
     return Scaffold(
@@ -90,18 +94,31 @@ class PerfilScreen extends StatelessWidget {
                 const SizedBox(height: 18),
                 const Divider(color: HuellitasTheme.border),
                 const SizedBox(height: 8),
+
                 _datoPerfil(
                   icon: Icons.person_outline,
                   titulo: 'Nombre',
                   valor: nombre,
                 ),
+
                 const SizedBox(height: 18),
+
+                _datoPerfil(
+                  icon: Icons.email_outlined,
+                  titulo: 'Correo electrónico',
+                  valor: correo,
+                ),
+
+                const SizedBox(height: 18),
+
                 _datoPerfil(
                   icon: Icons.badge_outlined,
                   titulo: 'Tipo de cuenta',
                   valor: esAdmin ? 'Administrador' : 'Adoptante',
                 ),
+
                 const SizedBox(height: 18),
+
                 _datoPerfil(
                   icon: Icons.verified_user_outlined,
                   titulo: 'Estado de sesión',
@@ -110,7 +127,9 @@ class PerfilScreen extends StatelessWidget {
               ],
             ),
           ),
+
           const SizedBox(height: 28),
+
           const Text(
             'Mi actividad',
             style: TextStyle(
@@ -119,7 +138,9 @@ class PerfilScreen extends StatelessWidget {
               color: HuellitasTheme.dark,
             ),
           ),
+
           const SizedBox(height: 5),
+
           const Text(
             'Consulta tu actividad dentro de Huellitas.',
             style: TextStyle(
@@ -127,7 +148,9 @@ class PerfilScreen extends StatelessWidget {
               fontSize: 13,
             ),
           ),
+
           const SizedBox(height: 14),
+
           _opcion(
             context,
             icon: Icons.assignment_outlined,
@@ -135,7 +158,9 @@ class PerfilScreen extends StatelessWidget {
             descripcion: 'Consulta el estado de tus adopciones',
             destino: const MisSolicitudesScreen(),
           ),
+
           const SizedBox(height: 12),
+
           _opcion(
             context,
             icon: Icons.favorite_border,
@@ -143,6 +168,7 @@ class PerfilScreen extends StatelessWidget {
             descripcion: 'Revisa las mascotas que guardaste',
             destino: const FavoritosScreen(),
           ),
+
           if (esAdmin) ...[
             const SizedBox(height: 12),
             _opcion(
@@ -153,7 +179,9 @@ class PerfilScreen extends StatelessWidget {
               destino: const AdminScreen(),
             ),
           ],
+
           const SizedBox(height: 30),
+
           OutlinedButton.icon(
             onPressed: () async {
               final confirmar = await showDialog<bool>(
