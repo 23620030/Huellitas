@@ -22,6 +22,27 @@ class _LoginScreenState extends State<LoginScreen> {
   String? error;
 
   Future<void> entrar() async {
+    final correoIngresado = correo.text.trim();
+    final passwordIngresada = password.text;
+
+    // Validar campos vacíos
+    if (correoIngresado.isEmpty || passwordIngresada.isEmpty) {
+      setState(() {
+        error = 'Por favor, completa todos los campos.';
+      });
+      return;
+    }
+
+    // Validar formato del correo
+    final expresionCorreo = RegExp(r'^[\w.+-]+@[\w-]+\.[\w.-]+$');
+
+    if (!expresionCorreo.hasMatch(correoIngresado)) {
+      setState(() {
+        error = 'Ingresa un correo electrónico válido.';
+      });
+      return;
+    }
+
     setState(() {
       cargando = true;
       error = null;
@@ -29,8 +50,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       final data = await ApiService.login(
-        correo.text.trim(),
-        password.text,
+        correoIngresado,
+        passwordIngresada,
       );
 
       if (!mounted) return;
