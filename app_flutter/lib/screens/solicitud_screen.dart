@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import '../models/mascota.dart';
 import '../providers/session_provider.dart';
 import '../theme/huellitas_theme.dart';
 import '../widgets/huellitas_ui.dart';
+import '../widgets/campo_texto.dart';
 
 class SolicitudScreen extends StatefulWidget {
   final Mascota mascota;
@@ -31,6 +33,7 @@ class _SolicitudScreenState extends State<SolicitudScreen> {
   bool responsable = true;
   bool loading = false;
   String? message;
+  bool enviada = false;
 
   @override
   void dispose() {
@@ -42,13 +45,16 @@ class _SolicitudScreenState extends State<SolicitudScreen> {
   }
 
   Future<void> enviar() async {
+    if (loading || enviada) return;
+
     if (nombre.text.trim().isEmpty ||
         telefono.text.trim().isEmpty ||
         direccion.text.trim().isEmpty ||
         motivo.text.trim().isEmpty ||
         !responsable) {
       setState(() {
-        message = 'Completa todos los campos y acepta el compromiso.';
+        message =
+            'Completa todos los campos y acepta el compromiso.';
       });
       return;
     }
@@ -86,18 +92,19 @@ Motivo: ${motivo.text.trim()}
         );
       }
 
-      if (mounted) {
-        setState(() {
-          message =
-              '¡Solicitud enviada! Te avisaremos cuando haya una respuesta.';
-        });
-      }
+      if (!mounted) return;
+
+      setState(() {
+        enviada = true;
+        message =
+            '¡Solicitud enviada! Te avisaremos cuando haya una respuesta.';
+      });
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          message = e.toString().replaceFirst('Exception: ', '');
-        });
-      }
+      if (!mounted) return;
+
+      setState(() {
+        message = e.toString().replaceFirst('Exception: ', '');
+      });
     } finally {
       if (mounted) {
         setState(() {
@@ -112,10 +119,6 @@ Motivo: ${motivo.text.trim()}
     return Scaffold(
       appBar: AppBar(
         title: Text('Un hogar para ${widget.mascota.nombre}'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
@@ -172,32 +175,53 @@ Motivo: ${motivo.text.trim()}
 
           const SizedBox(height: 20),
 
-          _field('Nombre completo', nombre, 'Tu nombre'),
-          _field(
-            'Teléfono',
-            telefono,
-            '55 1234 5678',
-            keyboard: TextInputType.phone,
+          CampoTexto(
+            etiqueta: 'Nombre completo',
+            textoAyuda: 'Tu nombre',
+            controller: nombre,
+            icono: Icons.person_outline,
           ),
-          _field(
-            'Dirección',
-            direccion,
-            'Calle, número y colonia',
+
+          const SizedBox(height: 14),
+
+          CampoTexto(
+            etiqueta: 'Teléfono',
+            textoAyuda: '55 1234 5678',
+            controller: telefono,
+            icono: Icons.phone_outlined,
+            teclado: TextInputType.phone,
           ),
-          _field(
-            '¿Por qué quieres adoptar?',
-            motivo,
-            'Cuéntanos cómo será su nuevo hogar...',
-            maxLines: 4,
+
+          const SizedBox(height: 14),
+
+          CampoTexto(
+            etiqueta: 'Dirección',
+            textoAyuda: 'Calle, número y colonia',
+            controller: direccion,
+            icono: Icons.location_on_outlined,
           ),
+
+          const SizedBox(height: 14),
+
+          CampoTexto(
+            etiqueta: '¿Por qué quieres adoptar?',
+            textoAyuda: 'Cuéntanos cómo será su nuevo hogar...',
+            controller: motivo,
+            icono: Icons.favorite_border,
+            maxLineas: 4,
+          ),
+
+          const SizedBox(height: 8),
 
           CheckboxListTile(
             value: responsable,
-            onChanged: (v) {
-              setState(() {
-                responsable = v ?? false;
-              });
-            },
+            onChanged: loading || enviada
+                ? null
+                : (value) {
+                    setState(() {
+                      responsable = value ?? false;
+                    });
+                  },
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
             title: const Text(
@@ -215,7 +239,7 @@ Motivo: ${motivo.text.trim()}
               child: Text(
                 message!,
                 style: TextStyle(
-                  color: message!.startsWith('!')
+                  color: enviada
                       ? HuellitasTheme.greenText
                       : Colors.red,
                 ),
@@ -223,9 +247,9 @@ Motivo: ${motivo.text.trim()}
             ),
 
           HButton(
-            text: 'Enviar solicitud',
+            text: enviada ? 'Solicitud enviada' : 'Enviar solicitud',
             loading: loading,
-            onPressed: enviar,
+            onPressed: enviada ? null : enviar,
           ),
 
           const SizedBox(height: 12),
@@ -238,37 +262,6 @@ Motivo: ${motivo.text.trim()}
                 fontSize: 10,
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _field(
-    String label,
-    TextEditingController controller,
-    String hint, {
-    TextInputType keyboard = TextInputType.text,
-    int maxLines = 1,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 7),
-          TextField(
-            controller: controller,
-            keyboardType: keyboard,
-            maxLines: maxLines,
-            decoration: InputDecoration(hintText: hint),
           ),
         ],
       ),
