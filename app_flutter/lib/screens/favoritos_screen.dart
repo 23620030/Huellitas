@@ -18,6 +18,7 @@ class FavoritosScreen extends StatefulWidget {
 
 class _FavoritosScreenState extends State<FavoritosScreen> {
   late Future<List<dynamic>> future;
+  final Set<String> eliminando = {};
 
   Future<List<dynamic>> cargarFavoritos() async {
     final token = context.read<SessionProvider>().token;
@@ -48,6 +49,78 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
     });
 
     await nuevaCarga;
+  }
+
+  Future<void> quitarFavorito(dynamic mascota) async {
+    final id = mascota['id']?.toString();
+
+    if (id == null || id.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No se encontró el ID de la mascota'),
+        ),
+      );
+      return;
+    }
+
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Quitar de favoritos'),
+        content: Text(
+          '¿Quieres quitar a ${mascota['nombre'] ?? 'esta mascota'} de tus favoritos?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Quitar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmar != true || !mounted) return;
+
+    setState(() => eliminando.add(id));
+
+    try {
+      final token = context.read<SessionProvider>().token;
+
+      final response = await http.delete(
+        Uri.parse('${ApiConfig.baseUrl}/favoritos/$id'),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      if (response.statusCode != 200) {
+        throw Exception('No se pudo eliminar el favorito');
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        future = cargarFavoritos();
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Mascota eliminada de favoritos'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => eliminando.remove(id));
+      }
+    }
   }
 
   @override
@@ -146,6 +219,8 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
                     final raza = mascota['raza']?.toString() ?? '';
                     final categoria =
                         mascota['categoria']?.toString() ?? '';
+                    final id = mascota['id']?.toString() ?? '';
+                    final estaEliminando = eliminando.contains(id);
 
                     return Container(
                       margin: const EdgeInsets.only(bottom: 12),
@@ -176,9 +251,23 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
                               .where((dato) => dato.isNotEmpty)
                               .join(' · '),
                         ),
-                        trailing: const Icon(
-                          Icons.favorite,
-                          color: HuellitasTheme.purple,
+                        trailing: IconButton(
+                          tooltip: 'Quitar de favoritos',
+                          onPressed: estaEliminando || id.isEmpty
+                              ? null
+                              : () => quitarFavorito(mascota),
+                          icon: estaEliminando
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.favorite,
+                                  color: HuellitasTheme.purple,
+                                ),
                         ),
                       ),
                     );
