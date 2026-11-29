@@ -602,6 +602,17 @@ class _AdminScreenState extends State<AdminScreen> {
             ),
           ),
 
+          const SizedBox(height: 10),
+
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => _showRequestDetails(x),
+              icon: const Icon(Icons.visibility_outlined),
+              label: const Text('Ver detalles'),
+            ),
+          ),
+
           if (pendiente) ...[
             const SizedBox(height: 15),
 
@@ -648,6 +659,74 @@ class _AdminScreenState extends State<AdminScreen> {
               ],
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  void _showRequestDetails(dynamic request) {
+    final estado = request['estado']?.toString() ?? 'Pendiente';
+    final usuario = request['usuario']?.toString() ?? 'No disponible';
+    final mascota = request['mascota']?.toString() ?? 'No disponible';
+    final motivo = request['motivo']?.toString() ?? 'Sin motivo registrado';
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: const Text(
+          'Detalles de solicitud',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _detailItem(
+                'Número de solicitud',
+                request['id']?.toString() ?? 'No disponible',
+              ),
+              _detailItem('Adoptante', usuario),
+              _detailItem('Mascota', mascota),
+              _detailItem('Estado', estado),
+              _detailItem('Motivo de adopción', motivo),
+            ],
+          ),
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cerrar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _detailItem(String title, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              color: HuellitasTheme.muted,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
     );
