@@ -1,12 +1,9 @@
 
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
-import '../config/api_config.dart';
 import '../providers/session_provider.dart';
+import '../services/api_service.dart';
 import '../theme/huellitas_theme.dart';
 
 class FavoritosScreen extends StatefulWidget {
@@ -23,16 +20,9 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
   Future<List<dynamic>> cargarFavoritos() async {
     final token = context.read<SessionProvider>().token;
 
-    final response = await http.get(
-      Uri.parse('${ApiConfig.baseUrl}/favoritos'),
-      headers: {'Authorization': 'Bearer $token'},
+    return ApiService.obtenerFavoritos(
+      token: token!,
     );
-
-    if (response.statusCode != 200) {
-      throw Exception('No se pudieron cargar los favoritos');
-    }
-
-    return jsonDecode(response.body) as List<dynamic>;
   }
 
   @override
@@ -90,14 +80,10 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
     try {
       final token = context.read<SessionProvider>().token;
 
-      final response = await http.delete(
-        Uri.parse('${ApiConfig.baseUrl}/favoritos/$id'),
-        headers: {'Authorization': 'Bearer $token'},
+      await ApiService.eliminarFavorito(
+        token: token!,
+        mascotaId: id,
       );
-
-      if (response.statusCode != 200) {
-        throw Exception('No se pudo eliminar el favorito');
-      }
 
       if (!mounted) return;
 
@@ -223,7 +209,9 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
                   ? const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                      ),
                     )
                   : const Icon(
                       Icons.favorite,

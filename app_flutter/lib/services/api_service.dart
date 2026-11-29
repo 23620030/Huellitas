@@ -108,4 +108,39 @@ class ApiService {
       );
     }
   }
+
+  // Obtener la lista de favoritos.
+  static Future<List<dynamic>> obtenerFavoritos({
+    required String token,
+  }) async {
+    final response = await http.get(
+      Uri.parse('${ApiConfig.baseUrl}/favoritos'),
+      headers: {
+        'Authorization': 'Bearer $token',
+      },
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('No se pudieron cargar los favoritos');
+    }
+
+    return jsonDecode(response.body) as List<dynamic>;
+  }
+
+  // Eliminar una mascota de favoritos.
+  static Future<void> eliminarFavorito({
+    required String token,
+    required String mascotaId,
+  }) async {
+    final response = await http.delete(
+      Uri.parse('${ApiConfig.baseUrl}/favoritos/$mascotaId'),
+      headers: {
+        'Authorization': 'Bearer $token',
+      },
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('No se pudo eliminar el favorito');
+    }
+  }
 }
