@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../providers/session_provider.dart';
 import '../theme/huellitas_theme.dart';
-import '../widgets/huellitas_ui.dart';
 import 'admin_screen.dart';
 import 'favoritos_screen.dart';
 import 'mis_solicitudes_screen.dart';
@@ -47,7 +46,9 @@ class PerfilScreen extends StatelessWidget {
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: HuellitasTheme.border),
+              border: Border.all(
+                color: HuellitasTheme.borde,
+              ),
             ),
             child: Column(
               children: [
@@ -55,10 +56,12 @@ class PerfilScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(5),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white,
+                    color: HuellitasTheme.blanco,
                     boxShadow: [
                       BoxShadow(
-                        color: HuellitasTheme.purple.withValues(alpha: 0.15),
+                        color: HuellitasTheme.morado.withValues(
+                          alpha: 0.15,
+                        ),
                         blurRadius: 12,
                         offset: const Offset(0, 5),
                       ),
@@ -66,11 +69,11 @@ class PerfilScreen extends StatelessWidget {
                   ),
                   child: CircleAvatar(
                     radius: 43,
-                    backgroundColor: HuellitasTheme.pink,
+                    backgroundColor: HuellitasTheme.rosa,
                     child: Text(
                       inicial,
                       style: const TextStyle(
-                        color: HuellitasTheme.purple,
+                        color: HuellitasTheme.morado,
                         fontSize: 34,
                         fontWeight: FontWeight.w800,
                       ),
@@ -84,7 +87,7 @@ class PerfilScreen extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
-                    color: HuellitasTheme.dark,
+                    color: HuellitasTheme.moradoOscuro,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -92,7 +95,9 @@ class PerfilScreen extends StatelessWidget {
                   label: esAdmin ? 'Administrador' : 'Adoptante',
                 ),
                 const SizedBox(height: 18),
-                const Divider(color: HuellitasTheme.border),
+                const Divider(
+                  color: HuellitasTheme.borde,
+                ),
                 const SizedBox(height: 8),
 
                 _datoPerfil(
@@ -135,7 +140,7 @@ class PerfilScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 19,
               fontWeight: FontWeight.w800,
-              color: HuellitasTheme.dark,
+              color: HuellitasTheme.moradoOscuro,
             ),
           ),
 
@@ -144,7 +149,7 @@ class PerfilScreen extends StatelessWidget {
           const Text(
             'Consulta tu actividad dentro de Huellitas.',
             style: TextStyle(
-              color: HuellitasTheme.muted,
+              color: HuellitasTheme.textoSecundario,
               fontSize: 13,
             ),
           ),
@@ -193,13 +198,15 @@ class PerfilScreen extends StatelessWidget {
                   ),
                   actions: [
                     TextButton(
-                      onPressed: () =>
-                          Navigator.pop(dialogContext, false),
+                      onPressed: () {
+                        Navigator.pop(dialogContext, false);
+                      },
                       child: const Text('Cancelar'),
                     ),
                     FilledButton(
-                      onPressed: () =>
-                          Navigator.pop(dialogContext, true),
+                      onPressed: () {
+                        Navigator.pop(dialogContext, true);
+                      },
                       child: const Text('Cerrar sesión'),
                     ),
                   ],
@@ -207,14 +214,18 @@ class PerfilScreen extends StatelessWidget {
               );
 
               if (confirmar == true && context.mounted) {
-                await context.read<SessionProvider>().cerrarSesion();
+                await context
+                    .read<SessionProvider>()
+                    .cerrarSesion();
               }
             },
             icon: const Icon(Icons.logout),
             label: const Text('Cerrar sesión'),
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.redAccent,
-              side: const BorderSide(color: Colors.redAccent),
+              side: const BorderSide(
+                color: Colors.redAccent,
+              ),
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -237,12 +248,12 @@ class PerfilScreen extends StatelessWidget {
           width: 42,
           height: 42,
           decoration: BoxDecoration(
-            color: HuellitasTheme.pink.withValues(alpha: 0.35),
+            color: HuellitasTheme.rosa.withValues(alpha: 0.35),
             borderRadius: BorderRadius.circular(13),
           ),
           child: Icon(
             icon,
-            color: HuellitasTheme.purple,
+            color: HuellitasTheme.morado,
           ),
         ),
         const SizedBox(width: 13),
@@ -253,7 +264,7 @@ class PerfilScreen extends StatelessWidget {
               Text(
                 titulo,
                 style: const TextStyle(
-                  color: HuellitasTheme.muted,
+                  color: HuellitasTheme.textoSecundario,
                   fontSize: 12,
                 ),
               ),
@@ -262,7 +273,7 @@ class PerfilScreen extends StatelessWidget {
                 valor,
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
-                  color: HuellitasTheme.dark,
+                  color: HuellitasTheme.moradoOscuro,
                 ),
               ),
             ],
@@ -281,10 +292,12 @@ class PerfilScreen extends StatelessWidget {
   }) {
     return Card(
       elevation: 0,
-      color: Colors.white,
+      color: HuellitasTheme.blanco,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(19),
-        side: const BorderSide(color: HuellitasTheme.border),
+        side: const BorderSide(
+          color: HuellitasTheme.borde,
+        ),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
@@ -293,30 +306,69 @@ class PerfilScreen extends StatelessWidget {
         ),
         leading: CircleAvatar(
           radius: 23,
-          backgroundColor: HuellitasTheme.pink,
+          backgroundColor: HuellitasTheme.rosa,
           child: Icon(
             icon,
-            color: HuellitasTheme.purple,
+            color: HuellitasTheme.morado,
           ),
         ),
         title: Text(
           titulo,
           style: const TextStyle(
             fontWeight: FontWeight.w800,
-            color: HuellitasTheme.dark,
+            color: HuellitasTheme.moradoOscuro,
           ),
         ),
-        subtitle: Text(descripcion),
+        subtitle: Text(
+          descripcion,
+          style: const TextStyle(
+            color: HuellitasTheme.textoSecundario,
+          ),
+        ),
         trailing: const Icon(
           Icons.chevron_right,
-          color: HuellitasTheme.purple,
+          color: HuellitasTheme.morado,
         ),
         onTap: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => destino),
+            MaterialPageRoute(
+              builder: (_) => destino,
+            ),
           );
         },
+      ),
+    );
+  }
+}
+
+// Componente de estado del perfil.
+class StatusPill extends StatelessWidget {
+  final String label;
+
+  const StatusPill({
+    super.key,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 7,
+      ),
+      decoration: BoxDecoration(
+        color: HuellitasTheme.rosa.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: HuellitasTheme.moradoOscuro,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

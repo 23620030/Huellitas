@@ -8,7 +8,6 @@ import 'package:provider/provider.dart';
 import '../config/api_config.dart';
 import '../providers/session_provider.dart';
 import '../theme/huellitas_theme.dart';
-import '../widgets/huellitas_ui.dart';
 
 class MisSolicitudesScreen extends StatefulWidget {
   final bool embedded;
@@ -31,6 +30,10 @@ class _MisSolicitudesScreenState
 
   Future<List<dynamic>> cargar() async {
     final token = context.read<SessionProvider>().token;
+
+    if (token == null || token.isEmpty) {
+      throw Exception('No hay una sesión activa');
+    }
 
     final response = await http.get(
       Uri.parse('${ApiConfig.baseUrl}/solicitudes'),
@@ -83,11 +86,11 @@ class _MisSolicitudesScreenState
   Color colorEstado(String estado) {
     switch (estado.toLowerCase()) {
       case 'aprobada':
-        return HuellitasTheme.greenText;
+        return HuellitasTheme.verdeTexto;
       case 'rechazada':
         return Colors.red;
       default:
-        return HuellitasTheme.purple;
+        return HuellitasTheme.morado;
     }
   }
 
@@ -105,8 +108,10 @@ class _MisSolicitudesScreenState
   Widget tarjetaSolicitud(dynamic item) {
     final estado =
         item['estado']?.toString() ?? 'Pendiente';
+
     final mascota =
         item['mascota']?.toString() ?? 'Mascota';
+
     final id = item['id']?.toString() ?? '';
     final fecha = item['fecha']?.toString() ?? '';
 
@@ -116,14 +121,14 @@ class _MisSolicitudesScreenState
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: HuellitasTheme.blanco,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFFEDE5F4),
+          color: HuellitasTheme.borde,
         ),
         boxShadow: [
           BoxShadow(
-            color: HuellitasTheme.purple.withOpacity(0.07),
+            color: HuellitasTheme.morado.withValues(alpha: 0.07),
             blurRadius: 14,
             offset: const Offset(0, 5),
           ),
@@ -138,13 +143,13 @@ class _MisSolicitudesScreenState
                 width: 55,
                 height: 55,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEDE5F4),
+                  color: HuellitasTheme.fondo,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: const Icon(
                   Icons.pets,
                   size: 27,
-                  color: HuellitasTheme.purple,
+                  color: HuellitasTheme.morado,
                 ),
               ),
               const SizedBox(width: 13),
@@ -157,7 +162,7 @@ class _MisSolicitudesScreenState
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF514064),
+                        color: HuellitasTheme.moradoOscuro,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -165,7 +170,7 @@ class _MisSolicitudesScreenState
                       'Solicitud #$id',
                       style: const TextStyle(
                         fontSize: 11,
-                        color: HuellitasTheme.muted,
+                        color: HuellitasTheme.textoSecundario,
                       ),
                     ),
                   ],
@@ -173,14 +178,14 @@ class _MisSolicitudesScreenState
               ),
               const Icon(
                 Icons.favorite,
-                color: Color(0xFFE8B8C9),
+                color: HuellitasTheme.rosa,
                 size: 21,
               ),
             ],
           ),
           const SizedBox(height: 16),
           const Divider(
-            color: Color(0xFFF0EAF4),
+            color: HuellitasTheme.borde,
             height: 1,
           ),
           const SizedBox(height: 14),
@@ -189,24 +194,25 @@ class _MisSolicitudesScreenState
               const Icon(
                 Icons.info_outline,
                 size: 17,
-                color: HuellitasTheme.muted,
+                color: HuellitasTheme.textoSecundario,
               ),
               const SizedBox(width: 7),
-              const Text(
-                'Estado de tu solicitud',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: HuellitasTheme.muted,
+              const Expanded(
+                child: Text(
+                  'Estado de tu solicitud',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: HuellitasTheme.textoSecundario,
+                  ),
                 ),
               ),
-              const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 11,
                   vertical: 7,
                 ),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.10),
+                  color: color.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Row(
@@ -238,7 +244,7 @@ class _MisSolicitudesScreenState
                 const Icon(
                   Icons.calendar_today_outlined,
                   size: 15,
-                  color: HuellitasTheme.muted,
+                  color: HuellitasTheme.textoSecundario,
                 ),
                 const SizedBox(width: 7),
                 Expanded(
@@ -246,7 +252,7 @@ class _MisSolicitudesScreenState
                     'Fecha: $fecha',
                     style: const TextStyle(
                       fontSize: 11,
-                      color: HuellitasTheme.muted,
+                      color: HuellitasTheme.textoSecundario,
                     ),
                   ),
                 ),
@@ -266,7 +272,9 @@ class _MisSolicitudesScreenState
         if (snapshot.connectionState ==
             ConnectionState.waiting) {
           return const Center(
-            child: CircularProgressIndicator(),
+            child: CircularProgressIndicator(
+              color: HuellitasTheme.morado,
+            ),
           );
         }
 
@@ -280,7 +288,7 @@ class _MisSolicitudesScreenState
                   const Icon(
                     Icons.cloud_off_outlined,
                     size: 45,
-                    color: HuellitasTheme.purple,
+                    color: HuellitasTheme.morado,
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -303,6 +311,7 @@ class _MisSolicitudesScreenState
         final items = snapshot.data ?? [];
 
         return RefreshIndicator(
+          color: HuellitasTheme.morado,
           onRefresh: actualizar,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -311,7 +320,7 @@ class _MisSolicitudesScreenState
               const Text(
                 'Cada solicitud, una nueva posibilidad',
                 style: TextStyle(
-                  color: HuellitasTheme.muted,
+                  color: HuellitasTheme.textoSecundario,
                   fontSize: 12,
                 ),
               ),
@@ -326,13 +335,14 @@ class _MisSolicitudesScreenState
                       Icon(
                         Icons.assignment_outlined,
                         size: 60,
-                        color: HuellitasTheme.purple,
+                        color: HuellitasTheme.morado,
                       ),
                       SizedBox(height: 16),
                       Text(
                         'Aún no has enviado solicitudes.',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
+                          color: HuellitasTheme.moradoOscuro,
                         ),
                       ),
                       SizedBox(height: 7),
@@ -340,7 +350,7 @@ class _MisSolicitudesScreenState
                         'Cuando solicites adoptar una mascota, aparecerá aquí.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: HuellitasTheme.muted,
+                          color: HuellitasTheme.textoSecundario,
                           fontSize: 12,
                         ),
                       ),
@@ -356,7 +366,7 @@ class _MisSolicitudesScreenState
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF514064),
+                          color: HuellitasTheme.moradoOscuro,
                         ),
                       ),
                     ),
@@ -364,7 +374,7 @@ class _MisSolicitudesScreenState
                       '${items.length} ${items.length == 1 ? 'solicitud' : 'solicitudes'}',
                       style: const TextStyle(
                         fontSize: 11,
-                        color: HuellitasTheme.muted,
+                        color: HuellitasTheme.textoSecundario,
                       ),
                     ),
                   ],

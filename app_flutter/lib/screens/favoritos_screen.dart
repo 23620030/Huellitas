@@ -20,8 +20,12 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
   Future<List<dynamic>> cargarFavoritos() async {
     final token = context.read<SessionProvider>().token;
 
+    if (token == null || token.isEmpty) {
+      throw Exception('No hay una sesión activa');
+    }
+
     return ApiService.obtenerFavoritos(
-      token: token!,
+      token: token,
     );
   }
 
@@ -75,13 +79,19 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
 
     if (confirmar != true || !mounted) return;
 
-    setState(() => eliminando.add(id));
+    setState(() {
+      eliminando.add(id);
+    });
 
     try {
       final token = context.read<SessionProvider>().token;
 
+      if (token == null || token.isEmpty) {
+        throw Exception('No hay una sesión activa');
+      }
+
       await ApiService.eliminarFavorito(
-        token: token!,
+        token: token,
         mascotaId: id,
       );
 
@@ -104,7 +114,9 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
       );
     } finally {
       if (mounted) {
-        setState(() => eliminando.remove(id));
+        setState(() {
+          eliminando.remove(id);
+        });
       }
     }
   }
@@ -119,14 +131,14 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: HuellitasTheme.blanco,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: HuellitasTheme.pink.withValues(alpha: 0.45),
+          color: HuellitasTheme.rosa.withValues(alpha: 0.45),
         ),
         boxShadow: [
           BoxShadow(
-            color: HuellitasTheme.purple.withValues(alpha: 0.07),
+            color: HuellitasTheme.morado.withValues(alpha: 0.07),
             blurRadius: 12,
             offset: const Offset(0, 5),
           ),
@@ -140,13 +152,13 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
               width: 62,
               height: 62,
               decoration: BoxDecoration(
-                color: HuellitasTheme.pink.withValues(alpha: 0.35),
+                color: HuellitasTheme.rosa.withValues(alpha: 0.35),
                 borderRadius: BorderRadius.circular(18),
               ),
               child: const Icon(
                 Icons.pets,
                 size: 30,
-                color: HuellitasTheme.purple,
+                color: HuellitasTheme.morado,
               ),
             ),
             const SizedBox(width: 14),
@@ -159,7 +171,7 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: HuellitasTheme.darkPurple,
+                      color: HuellitasTheme.moradoOscuro,
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                     ),
@@ -171,7 +183,7 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: HuellitasTheme.muted,
+                        color: HuellitasTheme.textoSecundario,
                         fontSize: 12,
                       ),
                     ),
@@ -183,13 +195,13 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: HuellitasTheme.purple.withValues(alpha: 0.09),
+                        color: HuellitasTheme.morado.withValues(alpha: 0.09),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         categoria,
                         style: const TextStyle(
-                          color: HuellitasTheme.purple,
+                          color: HuellitasTheme.morado,
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                         ),
@@ -215,7 +227,7 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
                     )
                   : const Icon(
                       Icons.favorite,
-                      color: HuellitasTheme.purple,
+                      color: HuellitasTheme.morado,
                       size: 25,
                     ),
             ),
@@ -243,7 +255,9 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(),
+              child: CircularProgressIndicator(
+                color: HuellitasTheme.morado,
+              ),
             );
           }
 
@@ -254,7 +268,11 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.error_outline, size: 42),
+                    const Icon(
+                      Icons.error_outline,
+                      size: 42,
+                      color: HuellitasTheme.morado,
+                    ),
                     const SizedBox(height: 12),
                     Text(
                       '${snapshot.error}',
@@ -275,6 +293,7 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
           final items = snapshot.data ?? [];
 
           return RefreshIndicator(
+            color: HuellitasTheme.morado,
             onRefresh: actualizar,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -283,14 +302,14 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
                 Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: HuellitasTheme.pink.withValues(alpha: 0.22),
+                    color: HuellitasTheme.rosa.withValues(alpha: 0.22),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Row(
                     children: [
                       Icon(
                         Icons.favorite,
-                        color: HuellitasTheme.purple,
+                        color: HuellitasTheme.morado,
                         size: 30,
                       ),
                       SizedBox(width: 12),
@@ -301,7 +320,7 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
                             Text(
                               'Tus mascotas favoritas',
                               style: TextStyle(
-                                color: HuellitasTheme.darkPurple,
+                                color: HuellitasTheme.moradoOscuro,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -310,7 +329,7 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
                             Text(
                               'Guarda aquí a los peluditos que te han robado el corazón.',
                               style: TextStyle(
-                                color: HuellitasTheme.muted,
+                                color: HuellitasTheme.textoSecundario,
                                 fontSize: 12,
                               ),
                             ),
@@ -329,14 +348,14 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
-                          color: HuellitasTheme.darkPurple,
+                          color: HuellitasTheme.moradoOscuro,
                         ),
                       ),
                     ),
                     Text(
                       '${items.length} ${items.length == 1 ? 'mascota' : 'mascotas'}',
                       style: const TextStyle(
-                        color: HuellitasTheme.muted,
+                        color: HuellitasTheme.textoSecundario,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -352,7 +371,7 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
                         Icon(
                           Icons.favorite_border,
                           size: 65,
-                          color: HuellitasTheme.purple.withValues(alpha: 0.7),
+                          color: HuellitasTheme.morado.withValues(alpha: 0.7),
                         ),
                         const SizedBox(height: 16),
                         const Text(
@@ -360,7 +379,7 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
-                            color: HuellitasTheme.darkPurple,
+                            color: HuellitasTheme.moradoOscuro,
                           ),
                         ),
                         const SizedBox(height: 7),
@@ -368,7 +387,7 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
                           'Explora el catálogo y guarda las que más te gusten.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: HuellitasTheme.muted,
+                            color: HuellitasTheme.textoSecundario,
                             fontSize: 12,
                           ),
                         ),

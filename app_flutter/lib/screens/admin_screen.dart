@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -8,7 +7,6 @@ import 'package:provider/provider.dart';
 import '../config/api_config.dart';
 import '../providers/session_provider.dart';
 import '../theme/huellitas_theme.dart';
-import '../widgets/huellitas_ui.dart';
 
 class AdminScreen extends StatefulWidget {
   const AdminScreen({super.key});
@@ -187,7 +185,7 @@ class _AdminScreenState extends State<AdminScreen> {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        backgroundColor: HuellitasTheme.background,
+        backgroundColor: HuellitasTheme.fondo,
         appBar: AppBar(
           title: const Text('Administración'),
           centerTitle: true,
@@ -226,7 +224,7 @@ class _AdminScreenState extends State<AdminScreen> {
         if (s.connectionState == ConnectionState.waiting) {
           return const Center(
             child: CircularProgressIndicator(
-              color: HuellitasTheme.purple,
+              color: HuellitasTheme.morado,
             ),
           );
         }
@@ -245,7 +243,7 @@ class _AdminScreenState extends State<AdminScreen> {
             .length;
 
         return RefreshIndicator(
-          color: HuellitasTheme.purple,
+          color: HuellitasTheme.morado,
           onRefresh: refreshPets,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -272,9 +270,24 @@ class _AdminScreenState extends State<AdminScreen> {
 
               const SizedBox(height: 22),
 
-              HButton(
-                text: '+ Agregar mascota',
-                onPressed: () => _petDialog(),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: FilledButton.icon(
+                  onPressed: () => _petDialog(),
+                  icon: const Icon(Icons.add),
+                  label: const Text(
+                    'Agregar mascota',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: HuellitasTheme.morado,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                  ),
+                ),
               ),
 
               const SizedBox(height: 22),
@@ -332,7 +345,7 @@ class _AdminScreenState extends State<AdminScreen> {
           ),
           child: const Icon(
             Icons.pets_rounded,
-            color: HuellitasTheme.purple,
+            color: HuellitasTheme.morado,
           ),
         ),
         title: Text(
@@ -351,7 +364,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 raza.isEmpty ? estado : '$raza · $estado',
                 style: const TextStyle(
                   fontSize: 11,
-                  color: HuellitasTheme.muted,
+                  color: HuellitasTheme.textoSecundario,
                 ),
               ),
               const SizedBox(height: 5),
@@ -363,7 +376,7 @@ class _AdminScreenState extends State<AdminScreen> {
           tooltip: 'Opciones',
           icon: const Icon(
             Icons.more_vert,
-            color: HuellitasTheme.purple,
+            color: HuellitasTheme.morado,
           ),
           onSelected: (v) {
             if (v == 'edit') {
@@ -410,7 +423,7 @@ class _AdminScreenState extends State<AdminScreen> {
         if (s.connectionState == ConnectionState.waiting) {
           return const Center(
             child: CircularProgressIndicator(
-              color: HuellitasTheme.purple,
+              color: HuellitasTheme.morado,
             ),
           );
         }
@@ -433,7 +446,7 @@ class _AdminScreenState extends State<AdminScreen> {
             : all.where((x) => x['estado'] != 'Pendiente').toList();
 
         return RefreshIndicator(
-          color: HuellitasTheme.purple,
+          color: HuellitasTheme.morado,
           onRefresh: refreshRequests,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -458,7 +471,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     const Icon(
                       Icons.pending_actions_rounded,
                       size: 32,
-                      color: HuellitasTheme.purple,
+                      color: HuellitasTheme.morado,
                     ),
                     const SizedBox(width: 13),
                     Expanded(
@@ -470,14 +483,14 @@ class _AdminScreenState extends State<AdminScreen> {
                             style: const TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w800,
-                              color: HuellitasTheme.purple,
+                              color: HuellitasTheme.morado,
                             ),
                           ),
                           const Text(
                             'Solicitudes por revisar',
                             style: TextStyle(
                               fontSize: 11,
-                              color: HuellitasTheme.muted,
+                              color: HuellitasTheme.textoSecundario,
                             ),
                           ),
                         ],
@@ -495,7 +508,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   return ChoiceChip(
                     label: Text(v),
                     selected: filter == v,
-                    selectedColor: HuellitasTheme.pink,
+                    selectedColor: HuellitasTheme.rosa,
                     onSelected: (_) {
                       setState(() {
                         filter = v;
@@ -541,7 +554,7 @@ class _AdminScreenState extends State<AdminScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: HuellitasTheme.purple.withValues(alpha: 0.04),
+            color: HuellitasTheme.morado.withValues(alpha: 0.04),
             blurRadius: 9,
             offset: const Offset(0, 3),
           ),
@@ -556,7 +569,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 backgroundColor: Color(0xFFEDE5F4),
                 child: Icon(
                   Icons.person_outline,
-                  color: HuellitasTheme.purple,
+                  color: HuellitasTheme.morado,
                 ),
               ),
               const SizedBox(width: 11),
@@ -585,7 +598,7 @@ class _AdminScreenState extends State<AdminScreen> {
               children: [
                 const Icon(
                   Icons.pets_rounded,
-                  color: HuellitasTheme.purple,
+                  color: HuellitasTheme.morado,
                   size: 19,
                 ),
                 const SizedBox(width: 9),
@@ -651,7 +664,7 @@ class _AdminScreenState extends State<AdminScreen> {
                       }
                     },
                     style: FilledButton.styleFrom(
-                      backgroundColor: HuellitasTheme.purple,
+                      backgroundColor: HuellitasTheme.morado,
                     ),
                     child: const Text('Aprobar'),
                   ),
@@ -715,7 +728,7 @@ class _AdminScreenState extends State<AdminScreen> {
           Text(
             title,
             style: const TextStyle(
-              color: HuellitasTheme.muted,
+              color: HuellitasTheme.textoSecundario,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -748,7 +761,7 @@ class _AdminScreenState extends State<AdminScreen> {
           ),
           child: Icon(
             icon,
-            color: HuellitasTheme.purple,
+            color: HuellitasTheme.morado,
           ),
         ),
         const SizedBox(width: 12),
@@ -768,7 +781,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 description,
                 style: const TextStyle(
                   fontSize: 11,
-                  color: HuellitasTheme.muted,
+                  color: HuellitasTheme.textoSecundario,
                 ),
               ),
             ],
@@ -801,7 +814,7 @@ class _AdminScreenState extends State<AdminScreen> {
               style: const TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
-                color: HuellitasTheme.purple,
+                color: HuellitasTheme.morado,
               ),
             ),
             const SizedBox(height: 4),
@@ -809,7 +822,7 @@ class _AdminScreenState extends State<AdminScreen> {
               label,
               style: const TextStyle(
                 fontSize: 10,
-                color: HuellitasTheme.muted,
+                color: HuellitasTheme.textoSecundario,
               ),
             ),
           ],
@@ -830,7 +843,7 @@ class _AdminScreenState extends State<AdminScreen> {
           Icon(
             icon,
             size: 52,
-            color: HuellitasTheme.purple,
+            color: HuellitasTheme.morado,
           ),
           const SizedBox(height: 14),
           Text(
@@ -847,7 +860,7 @@ class _AdminScreenState extends State<AdminScreen> {
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 11,
-              color: HuellitasTheme.muted,
+              color: HuellitasTheme.textoSecundario,
             ),
           ),
         ],
@@ -868,7 +881,7 @@ class _AdminScreenState extends State<AdminScreen> {
             const Icon(
               Icons.cloud_off_outlined,
               size: 45,
-              color: HuellitasTheme.purple,
+              color: HuellitasTheme.morado,
             ),
             const SizedBox(height: 13),
             const Text(
@@ -883,7 +896,7 @@ class _AdminScreenState extends State<AdminScreen> {
               error,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: HuellitasTheme.muted,
+                color: HuellitasTheme.textoSecundario,
                 fontSize: 12,
               ),
             ),
@@ -1151,6 +1164,54 @@ class _AdminScreenState extends State<AdminScreen> {
                 return null;
               }
             : null,
+      ),
+    );
+  }
+}
+
+/// Etiqueta visual para mostrar el estado de una mascota o solicitud.
+class StatusPill extends StatelessWidget {
+  final String estado;
+
+  const StatusPill(this.estado, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    late final Color colorFondo;
+    late final Color colorTexto;
+
+    switch (estado.toLowerCase()) {
+      case 'aprobada':
+      case 'disponible':
+        colorFondo = HuellitasTheme.verde;
+        colorTexto = HuellitasTheme.verdeTexto;
+        break;
+      case 'rechazada':
+        colorFondo = HuellitasTheme.rechazada;
+        colorTexto = Colors.red.shade700;
+        break;
+      case 'pendiente':
+        colorFondo = HuellitasTheme.pendiente;
+        colorTexto = Colors.orange.shade800;
+        break;
+      default:
+        colorFondo = HuellitasTheme.fondo;
+        colorTexto = HuellitasTheme.textoSecundario;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+      decoration: BoxDecoration(
+        color: colorFondo,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        estado,
+        style: TextStyle(
+          color: colorTexto,
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }

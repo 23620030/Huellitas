@@ -9,7 +9,6 @@ import '../config/api_config.dart';
 import '../models/mascota.dart';
 import '../providers/session_provider.dart';
 import '../theme/huellitas_theme.dart';
-import '../widgets/huellitas_ui.dart';
 import '../widgets/campo_texto.dart';
 
 class SolicitudScreen extends StatefulWidget {
@@ -60,6 +59,13 @@ class _SolicitudScreenState extends State<SolicitudScreen> {
     }
 
     final token = context.read<SessionProvider>().token;
+
+    if (token == null || token.isEmpty) {
+      setState(() {
+        message = 'Debes iniciar sesión para enviar una solicitud.';
+      });
+      return;
+    }
 
     setState(() {
       loading = true;
@@ -114,6 +120,36 @@ Motivo: ${motivo.text.trim()}
     }
   }
 
+  Widget imagenMascota() {
+    final url = widget.mascota.imagenUrl;
+
+    if (url == null || url.isEmpty) {
+      return Container(
+        color: HuellitasTheme.fondo,
+        child: const Icon(
+          Icons.pets,
+          size: 32,
+          color: HuellitasTheme.morado,
+        ),
+      );
+    }
+
+    return Image.network(
+      url,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) {
+        return Container(
+          color: HuellitasTheme.fondo,
+          child: const Icon(
+            Icons.pets,
+            size: 32,
+            color: HuellitasTheme.morado,
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -126,7 +162,7 @@ Motivo: ${motivo.text.trim()}
           const Text(
             'Cuéntanos un poquito sobre ti',
             style: TextStyle(
-              color: HuellitasTheme.muted,
+              color: HuellitasTheme.textoSecundario,
               fontSize: 12,
             ),
           ),
@@ -136,16 +172,20 @@ Motivo: ${motivo.text.trim()}
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: HuellitasTheme.blanco,
               borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: HuellitasTheme.borde,
+              ),
             ),
             child: Row(
               children: [
-                SizedBox(
-                  width: 70,
-                  height: 70,
-                  child: PetPhoto(
-                    url: widget.mascota.imagenUrl,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: SizedBox(
+                    width: 70,
+                    height: 70,
+                    child: imagenMascota(),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -157,13 +197,14 @@ Motivo: ${motivo.text.trim()}
                         'Estás a un paso de conocerla',
                         style: TextStyle(
                           fontSize: 11,
-                          color: HuellitasTheme.muted,
+                          color: HuellitasTheme.textoSecundario,
                         ),
                       ),
                       Text(
                         '${widget.mascota.nombre} · ${widget.mascota.raza}',
                         style: const TextStyle(
                           fontWeight: FontWeight.w800,
+                          color: HuellitasTheme.moradoOscuro,
                         ),
                       ),
                     ],
@@ -223,12 +264,13 @@ Motivo: ${motivo.text.trim()}
                     });
                   },
             contentPadding: EdgeInsets.zero,
+            activeColor: HuellitasTheme.morado,
             controlAffinity: ListTileControlAffinity.leading,
             title: const Text(
               'Me comprometo a una adopción responsable.',
               style: TextStyle(
                 fontSize: 11,
-                color: HuellitasTheme.muted,
+                color: HuellitasTheme.textoSecundario,
               ),
             ),
           ),
@@ -240,16 +282,46 @@ Motivo: ${motivo.text.trim()}
                 message!,
                 style: TextStyle(
                   color: enviada
-                      ? HuellitasTheme.greenText
+                      ? HuellitasTheme.verdeTexto
                       : Colors.red,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
 
-          HButton(
-            text: enviada ? 'Solicitud enviada' : 'Enviar solicitud',
-            loading: loading,
-            onPressed: enviada ? null : enviar,
+          SizedBox(
+            width: double.infinity,
+            height: 54,
+            child: FilledButton(
+              onPressed: loading || enviada ? null : enviar,
+              style: FilledButton.styleFrom(
+                backgroundColor: HuellitasTheme.morado,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor:
+                    HuellitasTheme.morado.withValues(alpha: 0.5),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              child: loading
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : Text(
+                      enviada
+                          ? 'Solicitud enviada'
+                          : 'Enviar solicitud',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
+                    ),
+            ),
           ),
 
           const SizedBox(height: 12),
@@ -258,7 +330,7 @@ Motivo: ${motivo.text.trim()}
             child: Text(
               'Revisaremos tu solicitud con mucho cariño.',
               style: TextStyle(
-                color: HuellitasTheme.muted,
+                color: HuellitasTheme.textoSecundario,
                 fontSize: 10,
               ),
             ),

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../models/mascota.dart';
 
@@ -18,9 +17,15 @@ class MascotaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+
     return Card(
       clipBehavior: Clip.antiAlias,
-      elevation: 1,
+      elevation: 2,
+      color: colores.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
       child: InkWell(
         onTap: onTap,
         child: Column(
@@ -73,7 +78,7 @@ class MascotaCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

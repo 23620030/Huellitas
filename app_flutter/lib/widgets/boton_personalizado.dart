@@ -27,7 +27,8 @@ class BotonPersonalizado extends StatelessWidget {
         style: FilledButton.styleFrom(
           backgroundColor: colores.primary,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: colores.primary.withOpacity(0.55),
+          disabledBackgroundColor:
+              colores.primary.withValues(alpha: 0.55),
           disabledForegroundColor: Colors.white,
           elevation: 2,
           shape: RoundedRectangleBorder(

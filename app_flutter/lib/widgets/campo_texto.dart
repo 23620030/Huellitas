@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 class CampoTexto extends StatelessWidget {
   final String etiqueta;
+  final String? placeholder;
   final TextEditingController controller;
   final IconData? icono;
   final bool ocultar;
@@ -15,6 +16,7 @@ class CampoTexto extends StatelessWidget {
     super.key,
     required this.etiqueta,
     required this.controller,
+    this.placeholder,
     this.icono,
     this.ocultar = false,
     this.teclado = TextInputType.text,
@@ -33,10 +35,10 @@ class CampoTexto extends StatelessWidget {
       enabled: habilitado,
       decoration: InputDecoration(
         labelText: etiqueta,
-        hintText: textoAyuda,
+        hintText: textoAyuda ?? placeholder,
         prefixIcon: icono == null ? null : Icon(icono),
         filled: true,
-        fillColor: Theme.of(context).colorScheme.surface,
+        fillColor: HuellitasCampoColores.fondo(context),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
         ),
@@ -55,5 +57,11 @@ class CampoTexto extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class HuellitasCampoColores {
+  static Color fondo(BuildContext context) {
+    return Theme.of(context).colorScheme.surface;
   }
 }
