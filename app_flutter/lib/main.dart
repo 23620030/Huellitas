@@ -20,6 +20,8 @@ class HuellitasApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           useMaterial3: true,
+
+          
           colorScheme: ColorScheme.fromSeed(
             seedColor: const Color(0xFF8064A8),
             primary: const Color(0xFF8064A8),
