@@ -17,54 +17,27 @@ class BarraNavegacion extends StatelessWidget {
     return NavigationBar(
       selectedIndex: indice,
       onDestinationSelected: onSeleccion,
-      backgroundColor: Colors.white,
-      indicatorColor: colores.primary.withOpacity(0.14),
-      elevation: 3,
-      height: 70,
-      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-      destinations: [
+      backgroundColor: colores.surface,
+      indicatorColor: colores.primaryContainer,
+      destinations: const [
         NavigationDestination(
-          icon: Icon(
-            Icons.home_outlined,
-            color: colores.onSurfaceVariant,
-          ),
-          selectedIcon: Icon(
-            Icons.home,
-            color: colores.primary,
-          ),
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home),
           label: 'Inicio',
         ),
         NavigationDestination(
-          icon: Icon(
-            Icons.pets_outlined,
-            color: colores.onSurfaceVariant,
-          ),
-          selectedIcon: Icon(
-            Icons.pets,
-            color: colores.primary,
-          ),
+          icon: Icon(Icons.pets_outlined),
+          selectedIcon: Icon(Icons.pets),
           label: 'Mascotas',
         ),
         NavigationDestination(
-          icon: Icon(
-            Icons.favorite_border,
-            color: colores.onSurfaceVariant,
-          ),
-          selectedIcon: Icon(
-            Icons.favorite,
-            color: colores.primary,
-          ),
+          icon: Icon(Icons.favorite_border),
+          selectedIcon: Icon(Icons.favorite),
           label: 'Favoritos',
         ),
         NavigationDestination(
-          icon: Icon(
-            Icons.person_outline,
-            color: colores.onSurfaceVariant,
-          ),
-          selectedIcon: Icon(
-            Icons.person,
-            color: colores.primary,
-          ),
+          icon: Icon(Icons.person_outline),
+          selectedIcon: Icon(Icons.person),
           label: 'Perfil',
         ),
       ],
