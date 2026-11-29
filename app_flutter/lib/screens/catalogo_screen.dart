@@ -17,6 +17,13 @@ class CatalogoScreen extends StatefulWidget {
 class _CatalogoScreenState extends State<CatalogoScreen> {
   late Future<List<Mascota>> future;
   String buscar = '';
+  String categoriaSeleccionada = 'Todos';
+
+  final List<String> categorias = [
+    'Todos',
+    'Perros',
+    'Gatos',
+  ];
 
   @override
   void initState() {
@@ -28,6 +35,26 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     setState(() {
       future = ApiService.obtenerMascotas(buscar: buscar);
     });
+  }
+
+  List<Mascota> filtrarMascotas(List<Mascota> mascotas) {
+    if (categoriaSeleccionada == 'Todos') {
+      return mascotas;
+    }
+
+    return mascotas.where((mascota) {
+      final categoria = mascota.categoria.trim().toLowerCase();
+
+      if (categoriaSeleccionada == 'Perros') {
+        return categoria == 'perro' || categoria == 'perros';
+      }
+
+      if (categoriaSeleccionada == 'Gatos') {
+        return categoria == 'gato' || categoria == 'gatos';
+      }
+
+      return true;
+    }).toList();
   }
 
   @override
@@ -63,6 +90,39 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                   cargar();
                 },
               ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                children: categorias.map((categoria) {
+                  final seleccionado = categoriaSeleccionada == categoria;
+
+                  return ChoiceChip(
+                    label: Text(categoria),
+                    selected: seleccionado,
+                    showCheckmark: false,
+                    selectedColor: colores.primary,
+                    backgroundColor: colores.surface,
+                    labelStyle: TextStyle(
+                      color:
+                          seleccionado ? colores.onPrimary : colores.onSurface,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                      side: BorderSide(
+                        color: seleccionado
+                            ? colores.primary
+                            : colores.outlineVariant,
+                      ),
+                    ),
+                    onSelected: (_) {
+                      setState(() {
+                        categoriaSeleccionada = categoria;
+                      });
+                    },
+                  );
+                }).toList(),
+              ),
             ],
           ),
         ),
@@ -83,11 +143,11 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                 );
               }
 
-              final mascotas = snapshot.data ?? [];
+              final mascotas = filtrarMascotas(snapshot.data ?? []);
 
               if (mascotas.isEmpty) {
                 return const EstadoVacio(
-                  mensaje: 'No encontramos mascotas con esa búsqueda.',
+                  mensaje: 'No encontramos mascotas con esos filtros.',
                 );
               }
 
