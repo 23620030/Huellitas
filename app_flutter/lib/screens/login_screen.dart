@@ -22,6 +22,7 @@ class _LoginScreenState extends State<LoginScreen> {
   String? error;
 
   Future<void> entrar() async {
+    if (cargando) return;
     final correoIngresado = correo.text.trim();
     final passwordIngresada = password.text;
 
@@ -142,19 +143,24 @@ class _LoginScreenState extends State<LoginScreen> {
                         'Ingresa tus datos para continuar',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
-                      const SizedBox(height: 22),
-                      CampoTexto(
-                        etiqueta: 'Correo electrónico',
-                        controller: correo,
-                        icono: Icons.email_outlined,
-                        teclado: TextInputType.emailAddress,
+                      AbsorbPointer(
+                        absorbing: cargando,
+                        child: CampoTexto(
+                          etiqueta: 'Correo electrónico',
+                          controller: correo,
+                          icono: Icons.email_outlined,
+                          teclado: TextInputType.emailAddress,
+                        ),
                       ),
                       const SizedBox(height: 16),
-                      CampoTexto(
-                        etiqueta: 'Contraseña',
-                        controller: password,
-                        icono: Icons.lock_outline,
-                        ocultar: true,
+                      AbsorbPointer(
+                        absorbing: cargando,
+                        child: CampoTexto(
+                          etiqueta: 'Contraseña',
+                          controller: password,
+                          icono: Icons.lock_outline,
+                          ocultar: true,
+                        ),
                       ),
                       if (error != null) ...[
                         const SizedBox(height: 14),
